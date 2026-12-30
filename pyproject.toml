@@ -1,6 +1,6 @@
 [project]
 name = "arachne"
-version = "0.1.0"
+version = "0.2.0"
 description = "Weave a small, fast website in several languages from a text file"
 readme = "README.md"
 license = "MIT"

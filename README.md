@@ -1,6 +1,6 @@
 # Arachne
 
-![Version](https://img.shields.io/badge/version-0.1.0-blue)
+![Version](https://img.shields.io/badge/version-0.2.0-blue)
 ![Python](https://img.shields.io/badge/python-3.11%2B-blue)
 ![Dependencies](https://img.shields.io/badge/dependencies-none-brightgreen)
 ![License](https://img.shields.io/badge/license-MIT-green)
@@ -65,7 +65,7 @@ it is there.
 ## What you do not have to think about
 
 - **Colours:** shades are moved until every text has a contrast of at least 4.5 to 1, by day and in dark mode.
-- **Photos:** the place, time and camera that a phone writes into a JPEG are removed. Which side is up is kept.
+- **Photos:** the place, time and camera that a phone or a photo program writes into JPEG, PNG and WebP are removed. Which side is up is kept.
 - **Search engines:** titles, descriptions, `hreflang`, a sitemap, and address and opening hours as schema.org data.
 - **Speed:** no script and no web font. The made-up site with 6 pages is 43 KB in all.
 - **Safety:** a strict content security policy in every page; no text of the site file can become code.
@@ -74,13 +74,13 @@ it is there.
 ## Limits
 
 - One design. It adapts to the colour and the content, but it is not a page builder.
-- Pictures are not made smaller; it says when one is too large. Place data is removed from JPEG only.
+- Pictures are not made smaller; it says when one is too large. GIF and SVG are published as they are.
 - Headers such as `X-Frame-Options` and compression are up to the server.
 
 ## How it was checked
 
 [Aletheia](https://github.com/fas0ftware/aletheia) found nothing to fix in links, search engines and accessibility. The cleaned photos were
-compared with the originals pixel by pixel on 300 random JPEGs with Pillow. 1,500 random colours were tried for contrast.
+compared with the originals pixel by pixel on 300 random JPEGs with Pillow and on 200 random PNG and WebP files with ImageMagick. 1,500 random colours were tried for contrast.
 
 ```sh
 pip install -r requirements-dev.txt
