@@ -4,6 +4,7 @@ import re
 import struct
 import threading
 import urllib.request
+import zlib
 from functools import partial
 from html.parser import HTMLParser
 from http.server import ThreadingHTTPServer
@@ -204,8 +205,40 @@ def test_photos_do_not_tell_where_they_were_taken(order):
     assert (w, h) == (30, 40) and b"GPS" not in out and images.prepare(out, ".jpg") == (out, 30, 40)
 
 
+def png_of(*parts):
+    parts = [(b"IHDR", struct.pack(">IIBBBBB", 7, 9, 8, 0, 0, 0, 0)), *parts, (b"IDAT", zlib.compress(bytes(8 * 9))), (b"IEND", b"")]
+    return b"\x89PNG\r\n\x1a\n" + b"".join(struct.pack(">I", len(b)) + k + b + struct.pack(">I", zlib.crc32(k + b)) for k, b in parts)
+
+
+def webp_of(*parts, flags=0):
+    body = b"WEBP" + b"".join(k + struct.pack("<I", len(b)) + b + b"\0" * (len(b) % 2)
+                              for k, b in [(b"VP8X", bytes([flags, 0, 0, 0, 6, 0, 0, 8, 0, 0])), (b"ALPH", b"abc"), (b"VP8 ", b"pixels"), *parts])
+    return b"RIFF" + struct.pack("<I", len(body)) + body
+
+
+def test_png_and_webp_do_not_tell_either():
+    exif = images._only_turn(1) + b"GPS"
+    out = images.prepare(png_of((b"eXIf", exif), (b"tEXt", b"Comment\0place"), (b"iTXt", b"XML:com.adobe.xmp\0place"), (b"tIME", bytes(7))) + b"after", ".png")
+    assert out == (png_of(), 7, 9)
+    turned = images.prepare(png_of((b"eXIf", images._only_turn(6) + b"GPS")), ".png")
+    assert turned == (png_of((b"eXIf", images._only_turn(6))), 9, 7) and images.prepare(turned[0], ".png") == turned
+    assert images.prepare(webp_of((b"EXIF", exif), (b"XMP ", b"place"), flags=0x1C) + b"after", ".webp") == (webp_of(flags=0x10), 7, 9)
+    r = random.Random(3)
+    for suffix, good in ((".png", png_of((b"eXIf", exif))), (".webp", webp_of((b"EXIF", exif)))):
+        for n in range(len(good)):
+            with pytest.raises(images.ImageError):
+                images.prepare(good[:n], suffix)
+        for _ in range(3000):
+            b = bytearray(good)
+            b[r.randrange(len(b))] = r.randrange(256)
+            try:
+                images.prepare(bytes(b), suffix)
+            except images.ImageError:
+                pass
+
+
 def test_sizes_and_broken_pictures():
-    png = b"\x89PNG\r\n\x1a\n\0\0\0\rIHDR" + struct.pack(">II", 7, 9)
+    png = png_of()
     assert images.prepare(png, ".png")[1:] == (7, 9) and images.prepare(b"GIF89a\7\0\x09\0", ".gif")[1:] == (7, 9)
     assert images.prepare(b'<svg viewBox="0 0 8.4 6">', ".svg")[1:] == (8, 6) and images.prepare(b"<svg width='5px' height='4'>", ".svg")[1:] == (5, 4)
     r, good = random.Random(2), jpeg(6)

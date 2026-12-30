@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import re
 import struct
+import zlib
 
 TYPES = {".jpg", ".jpeg", ".png", ".webp", ".gif", ".svg"}
 
@@ -18,6 +19,11 @@ def prepare(data: bytes, suffix: str) -> tuple[bytes, int, int]:
         if suffix in (".jpg", ".jpeg"):
             data, turned = strip(data)
             w, h = (h, w) if turned else (w, h)
+        elif suffix == ".png":
+            data, turned = strip_png(data)
+            w, h = (h, w) if turned else (w, h)
+        elif suffix == ".webp":
+            data = strip_webp(data)
     except (struct.error, IndexError, KeyError) as e:
         raise ImageError("is not a complete picture") from e
     if not (0 < w <= 20000 and 0 < h <= 20000):
@@ -103,11 +109,56 @@ def strip(d: bytes) -> tuple[bytes, bool]:
             continue
         out.append(d[at:end])
     if turn != 1:
-        tiff = b"MM\0*" + struct.pack(">IHHHIHHI", 8, 1, 0x0112, 3, 1, turn, 0, 0)
+        tiff = _only_turn(turn)
         place = 2 if len(out) > 1 and out[1][:2] == b"\xff\xe0" else 1
         out.insert(place, b"\xff\xe1" + struct.pack(">H", len(tiff) + 8) + b"Exif\0\0" + tiff)
     last = d.rfind(b"\xff\xd9")
     return b"".join(out) + d[rest:last + 2 if last > rest else len(d)], turn >= 5
+
+
+def strip_png(d: bytes) -> tuple[bytes, bool]:
+    """Without Exif, texts and time. Browsers turn a PNG as its Exif says, so that alone is kept."""
+    out, turn, at = [d[:8]], 1, 8
+    while True:
+        size, kind = struct.unpack_from(">I4s", d, at)
+        end = at + 12 + size
+        if end > len(d):
+            raise ImageError("is not a complete picture")
+        if kind == b"eXIf":
+            turn = _turn(d[at + 8:end - 4])
+        elif kind not in (b"tEXt", b"zTXt", b"iTXt", b"tIME"):
+            out.append(d[at:end])
+        at = end
+        if kind == b"IEND":
+            break
+    if turn != 1:
+        body = b"eXIf" + _only_turn(turn)
+        out.insert(2, struct.pack(">I", len(body) - 4) + body + struct.pack(">I", zlib.crc32(body)))       # after the header
+    return b"".join(out), turn >= 5
+
+
+def strip_webp(d: bytes) -> bytes:
+    """Without Exif and XMP. Browsers do not turn a WebP by its Exif, so nothing has to stay."""
+    out, at, last = [], 12, 8 + struct.unpack_from("<I", d, 4)[0]
+    if last > len(d):
+        raise ImageError("is not a complete picture")
+    while at + 8 <= last:
+        kind, size = struct.unpack_from("<4sI", d, at)
+        end = at + 8 + size
+        if end > last:
+            raise ImageError("is not a complete picture")
+        part = d[at:end] + b"\0" * (size % 2)
+        if kind == b"VP8X":
+            part = part[:8] + bytes([part[8] & ~0x0C]) + part[9:]          # it no longer says that Exif and XMP follow
+        if kind not in (b"EXIF", b"XMP "):
+            out.append(part)
+        at = end + size % 2
+    body = b"WEBP" + b"".join(out)
+    return b"RIFF" + struct.pack("<I", len(body)) + body
+
+
+def _only_turn(turn: int) -> bytes:
+    return b"MM\0*" + struct.pack(">IHHHIHHI", 8, 1, 0x0112, 3, 1, turn, 0, 0)
 
 
 def _turn(tiff: bytes) -> int:
