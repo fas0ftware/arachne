@@ -27,10 +27,10 @@ def weave(site: Site) -> dict[str, bytes]:
         path = f"files/{stem}-{hashlib.sha256(data).hexdigest()[:8]}{suffix}"       # a new name for a new content, so browsers may keep it for long
         out[path] = data
         return path
-    for p in [site.share, *(x for page in site.pages for s in page.sections for x in s.pictures)]:
+    for p in [site.share, *(p.picture for p in site.pages), *(x for page in site.pages for s in page.sections for x in s.pictures)]:
         if p:
             names[id(p)] = keep(slugify(Path(p.path).stem) or "picture", Path(p.path).suffix.lower(), p.data)
-    w = Weaver(site, names, keep("site", ".css", look.css(site.colour).encode()))
+    w = Weaver(site, names, keep("site", ".css", look.css(site.colour, site.letters).encode()))
     for page in site.pages:
         for lang in site.languages:
             out[folder(site, page, lang) + "index.html"] = w.page(page, lang).encode()

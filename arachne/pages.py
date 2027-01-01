@@ -155,7 +155,10 @@ class Weaver:
         first = page is s.pages[0]
         week = self.week(lang)
         lead = f"<p>{self.inline(page.lead[lang], lang, here)}</p>" if page.lead else ""
-        hero = f'<div class="wide hero{"" if not first else " two" if week else ""}{"" if first else " inner"}"><div><h1>{e(page.title[lang])}</h1>{lead}{self.acts(lang) if first else ""}</div>{week if first else ""}</div>'
+        beside = week if first and not page.picture else ""             # with a picture the hours are at the foot, as on the other pages
+        hero = f'<div class="wide hero{" two" if beside else ""}{"" if first else " inner"}"><div><h1>{e(page.title[lang])}</h1>{lead}{self.acts(lang) if first else ""}</div>{beside}</div>'
+        if page.picture:
+            hero += self.image(page.picture, page.alt[lang], here, lazy=False)
         where = ", ".join(x for x in (s.street, s.city) if x)
         lines = [e(where)] if where else []
         if s.map:
@@ -164,14 +167,14 @@ class Weaver:
             lines.append(f'<a href="tel:{digits(s.phone)}">{e(s.phone)}</a>')
         if s.email:
             lines.append(f'<a href="mailto:{e(s.email)}">{e(s.email)}</a>')
-        foot = f'<div><h2>{e(w["contact"])}</h2><address>{"<br>".join([e(s.name), *lines])}</address></div>' + ("" if first else week)
+        foot = f'<div><h2>{e(w["contact"])}</h2><address>{"<br>".join([e(s.name), *lines])}</address></div>' + ("" if beside else week)
         return self.shell(lang, self.head(page, lang, here), self.top(page, lang, here), hero,
-                          "\n".join(self.section(x, lang, here) for x in page.sections), foot)
+                          "\n".join(self.section(x, lang, here) for x in page.sections), foot, " pic" if page.picture else "")
 
-    def shell(self, lang: str, head: str, top: str, hero: str, body: str, foot: str) -> str:
+    def shell(self, lang: str, head: str, top: str, hero: str, body: str, foot: str, more: str = "") -> str:
         w = self.site.words[lang]
         return (f'<!doctype html>\n<html lang="{lang}">\n<head>\n{head}\n</head>\n<body>\n<a class="skip" href="#main">{e(w["skip"])}</a>\n<header class="field">{top}</header>\n<main>\n'
-                f'<div class="field" id="main" tabindex="-1">{hero}</div>\n{body}\n</main>\n<footer class="foot"><div class="wide pair">{foot}</div></footer>\n</body>\n</html>\n')
+                f'<div class="field{more}" id="main" tabindex="-1">{hero}</div>\n{body}\n</main>\n<footer class="foot"><div class="wide pair">{foot}</div></footer>\n</body>\n</html>\n')
 
     def lost(self) -> str:
         """404.html may be shown at any depth, so its addresses are complete."""

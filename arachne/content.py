@@ -57,6 +57,8 @@ class Page:
     about: Text
     lead: Text | None
     sections: list[Section]
+    picture: Picture | None = None
+    alt: Text | None = None
 
 
 @dataclass
@@ -77,6 +79,7 @@ class Site:
     colour: str
     share: Picture | None
     pages: list[Page]
+    letters: str = "plain"
     warnings: list[str] = field(default_factory=list)
 
 
@@ -175,7 +178,7 @@ def parse(data: dict, base: Path) -> Site:
     if not isinstance(languages, list) or not languages or not all(isinstance(x, str) and re.fullmatch(r"[a-z]{2,3}", x) for x in languages) or len(set(languages)) != len(languages):
         raise SiteError(["languages: a list of codes such as [\"tr\", \"en\"]"])
     r = Reader(base, languages)
-    r.known(data, {"url", "languages", "colour", "business", "hours", "words", "page", "share"}, "the file")
+    r.known(data, {"url", "languages", "colour", "business", "hours", "words", "page", "share", "letters"}, "the file")
     url = r.link(data, "url", "the file", ("https", "http"))
     if not url:
         r.problems.append("url: the address the site will have is needed")
@@ -199,9 +202,12 @@ def parse(data: dict, base: Path) -> Site:
     if not re.fullmatch(r"#[0-9a-fA-F]{6}", colour):
         r.problems.append("colour: such as \"#1f3a5f\"")
         colour = "#1f3a5f"
+    letters = r.plain(data, "letters", "the file") or "plain"
+    if letters not in look.LETTERS:
+        r.problems.append(f"letters: one of {', '.join(look.LETTERS)}")
     site = Site(url.rstrip("/"), languages, _words(r, data.get("words", {})), r.plain(b, "name", where, True), kind, phone, whatsapp, email, r.plain(b, "street", where),
                 r.plain(b, "city", where), r.plain(b, "country", where), r.link(b, "map", where), _hours(r, data.get("hours", {})), colour, r.picture(data, "share", "the file"),
-                _pages(r, r.tables(data, "page", "the file")))
+                _pages(r, r.tables(data, "page", "the file")), letters)
     if len(site.pages) > 7:
         r.warnings.append(f"{len(site.pages)} pages in one menu are many")
     if look.moved(colour):
@@ -252,7 +258,7 @@ def _pages(r: Reader, raw: list[dict]) -> list[Page]:
     pages, used = [], set()
     for n, p in enumerate(raw):
         where = f"page {n + 1}"
-        r.known(p, {"id", "slug", "title", "about", "lead", "section"}, where)
+        r.known(p, {"id", "slug", "title", "about", "lead", "section", "image", "alt"}, where)
         title = r.text(p, "title", where, True)
         slug = r.text(p, "slug", where) or {x: slugify(title[x]) for x in r.languages}
         for x in r.languages:
@@ -265,7 +271,8 @@ def _pages(r: Reader, raw: list[dict]) -> list[Page]:
         pid = r.plain(p, "id", where) or slugify(title[r.languages[0]])
         if pid in {q.id for q in pages}:
             r.problems.append(f"{where}: id: {pid!r} is already used")
-        pages.append(Page(pid, dict.fromkeys(r.languages, "") if n == 0 else slug, title, r.text(p, "about", where, True), r.text(p, "lead", where), sections))
+        pages.append(Page(pid, dict.fromkeys(r.languages, "") if n == 0 else slug, title, r.text(p, "about", where, True), r.text(p, "lead", where), sections,
+                          r.picture(p, "image", where), r.text(p, "alt", where, bool(p.get("image")))))
     ids = {p.id for p in pages}
     for p in pages:
         for s in p.sections:
