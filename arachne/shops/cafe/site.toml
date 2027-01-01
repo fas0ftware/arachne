@@ -1,0 +1,96 @@
+url = "https://ince-belli.example"
+languages = ["tr"]
+colour = "#8a4b2a"                    # every other shade follows from this one
+letters = "book"                      # "plain" or "book"
+
+[business]
+name = "İnce Belli Kahve"
+kind = "CafeOrCoffeeShop"
+phone = "0555 000 00 00"
+whatsapp = "+90 555 000 00 00"
+street = "Örnek Meydan 3"
+city = "İzmir"
+country = "TR"
+
+[hours]                               # days that are not here are closed
+tue = "08:00-22:00"
+wed = "08:00-22:00"
+thu = "08:00-22:00"
+fri = "08:00-24:00"
+sat = "09:00-24:00"
+sun = "09:00-20:00"
+
+[[page]]
+title = "Kahvesi taze, köşesi sakin"
+about = "İzmir'de mahalle kahvecisi: günlük kavrulan kahve, ev yapımı kek, çalışmak için sessiz masalar."
+lead = "Çekirdeği sabah öğütür, keki öğlene kadar fırından çıkarırız."
+image = "cup.svg"
+alt = "Çizim: pencere önünde buharı tüten bir fincan kahve ve bir dilim kek"
+
+[[page.section]]
+title = "Otur, kal"
+body = """
+Arka salonda priz ve hızlı internet var, öğleden önce müzik açmayız. Ön tarafta sohbet serbest.
+
+- 32 kişilik salon, 12 kişilik bahçe
+- Köpeğinle gelebilirsin
+- Yulaf ve badem sütü aynı fiyata
+
+Ne içeceğine şimdiden bakmak istersen [menü burada](page:menu)."""
+image = "beans.svg"
+alt = "Çizim: kavrulmuş kahve çekirdekleri"
+
+[[page.section]]
+kind = "questions"
+title = "Sık sorulanlar"
+items = [
+  { name = "Yer ayırtabilir miyim?", about = "Evet, 4 kişi ve üstü için WhatsApp'tan yaz." },
+  { name = "Doğum günü yapılır mı?", about = "Arka salonu 20 kişiye kadar kapatırız. [Ayrıntılar](page:etkinlik)." },
+]
+
+[[page.section]]
+title = "Bu bir örnek sitedir"
+body = """
+Buradaki işletme, fiyatlar ve telefon **uydurmadır**. Gerçek sitede yerlerine işletmenin kendi adı, fotoğrafları ve fiyatları gelir."""
+
+# ---------------------------------------------------------------- menu
+[[page]]
+id = "menu"
+title = "Menü"
+about = "İnce Belli Kahve'nin içecekleri, kekleri ve fiyatları."
+lead = "Fiyatlar örnektir."
+
+[[page.section]]
+kind = "prices"
+title = "Sıcak"
+items = [
+  { name = "Türk kahvesi", about = "Kumda, lokumla", price = "90 TL" },
+  { name = "Filtre kahve", about = "Günün çekirdeğini tezgâha sor", price = "110 TL" },
+  { name = "Latte", price = "140 TL" },
+  { name = "Demlik çay", about = "İki kişilik", price = "120 TL" },
+]
+
+[[page.section]]
+kind = "prices"
+title = "Fırından"
+items = [
+  { name = "Havuçlu kek", price = "130 TL" },
+  { name = "Peynirli poğaça", about = "Sabah 8'de çıkar, çoğunlukla 11'de biter", price = "60 TL" },
+  { name = "Limonlu cheesecake", price = "180 TL" },
+]
+
+# ---------------------------------------------------------------- events
+[[page]]
+id = "etkinlik"
+title = "Etkinlik"
+about = "İnce Belli Kahve'de doğum günü, toplantı ve atölye."
+lead = "Arka salon 20 kişi alır. Günü ve kişi sayısını yaz, aynı gün dönelim."
+
+[[page.section]]
+kind = "steps"
+title = "Nasıl olur"
+items = [
+  { name = "Günü seç", about = "Hafta içi her saat, hafta sonu 18:00'den sonra." },
+  { name = "Menüyü kur", about = "Kişi başı fiyatı baştan söyleriz, sonradan eklenmez." },
+  { name = "Gel", about = "Masaları sen gelmeden hazırlarız." },
+]

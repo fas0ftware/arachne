@@ -1,6 +1,6 @@
 [project]
 name = "arachne"
-version = "0.2.0"
+version = "0.3.0"
 description = "Weave a small, fast website in several languages from a text file"
 readme = "README.md"
 license = "MIT"
@@ -16,6 +16,9 @@ build-backend = "setuptools.build_meta"
 
 [tool.setuptools]
 packages = ["arachne"]
+
+[tool.setuptools.package-data]
+arachne = ["shops/*/*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

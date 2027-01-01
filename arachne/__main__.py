@@ -32,7 +32,9 @@ def main(argv: list[str] | None = None) -> int:
     s = sub.add_parser("show", help="look at a built site on this computer")
     s.add_argument("folder", type=Path, nargs="?", default=Path("public"))
     s.add_argument("--port", type=int, default=8760)
-    sub.add_parser("demo", help="make the site file of a made-up workshop").add_argument("folder", type=Path)
+    d = sub.add_parser("demo", help="make the site file of a made-up shop")
+    d.add_argument("folder", type=Path)
+    d.add_argument("--shop", choices=demo.SHOPS, default="bikes", help="which one; all but bikes are in Turkish only")
     a = ap.parse_args(argv)
     try:
         return run(a)
@@ -47,7 +49,7 @@ def main(argv: list[str] | None = None) -> int:
 
 def run(a: argparse.Namespace) -> int:
     if a.cmd == "demo":
-        site = demo.make(a.folder)
+        site = demo.make(a.folder, a.shop)
         print(f"made. Now:\n    python3 -m arachne build {site} -o {a.folder / 'public'}\n    python3 -m arachne show {a.folder / 'public'}")
         return 0
     if a.cmd == "show":

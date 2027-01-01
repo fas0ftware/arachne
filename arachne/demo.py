@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import math
+import shutil
 from pathlib import Path
 
 SITE = '''\
@@ -136,8 +137,14 @@ PICTURES = {
 }
 
 
-def make(folder: Path) -> Path:
+SHOPS = ("bikes", "barber", "cafe", "garage")
+
+
+def make(folder: Path, shop: str = "bikes") -> Path:
     """Fills a new folder and returns the path of the site file."""
+    if shop != "bikes":
+        shutil.copytree(Path(__file__).parent / "shops" / shop, folder)
+        return folder / "site.toml"
     folder.mkdir(parents=True)
     for name, text in PICTURES.items():
         (folder / name).write_text(text, encoding="utf-8")

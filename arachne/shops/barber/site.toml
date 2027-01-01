@@ -1,0 +1,73 @@
+url = "https://usta-makas.example"
+languages = ["tr"]
+colour = "#7a2420"                    # every other shade follows from this one
+letters = "book"                      # "plain" or "book"
+
+[business]
+name = "Usta Makas"
+kind = "BarberShop"
+phone = "0555 000 00 00"
+whatsapp = "+90 555 000 00 00"
+street = "Örnek Cadde 7"
+city = "İzmir"
+country = "TR"
+
+[hours]                               # days that are not here are closed
+mon = "09:00-20:00"
+tue = "09:00-20:00"
+wed = "09:00-20:00"
+thu = "09:00-20:00"
+fri = "09:00-21:00"
+sat = "09:00-21:00"
+
+[[page]]
+title = "Sıra beklemeden tıraş"
+about = "İzmir'de erkek kuaförü: saç, sakal ve çocuk tıraşı. WhatsApp'tan saatini ayır, geldiğinde koltuk hazır olsun."
+lead = "WhatsApp'tan saatini ayır. Geldiğinde koltuk hazır, 40 dakikada işin biter."
+image = "chair.svg"
+alt = "Çizim: aynanın önünde kırmızı bir berber koltuğu"
+
+[[page.section]]
+kind = "prices"
+title = "Fiyatlar"
+note = "Fiyatlar örnektir."
+items = [
+  { name = "Saç kesimi", about = "Yıkama ve şekil verme dahil", price = "400 TL" },
+  { name = "Sakal", about = "Sıcak havlu, ustura", price = "250 TL" },
+  { name = "Saç ve sakal", price = "600 TL" },
+  { name = "Çocuk tıraşı", about = "12 yaşına kadar", price = "300 TL" },
+  { name = "Damat tıraşı", about = "Randevuyla, sabah erken de olur", price = "2.000 TL" },
+]
+
+[[page.section]]
+kind = "steps"
+title = "Randevu nasıl alınır"
+items = [
+  { name = "Yaz", about = "WhatsApp'tan gününü ve ne yaptıracağını söyle." },
+  { name = "Saatini al", about = "Boş saatleri yazarız, sana uyanı seçersin." },
+  { name = "Gel, otur", about = "Gecikirsen haber ver, 10 dakika tutarız." },
+]
+
+[[page.section]]
+title = "Aynı usta, aynı kesim"
+body = """
+Nasıl kestirdiğini not ederiz. Bir dahaki gelişinde baştan anlatman gerekmez.
+
+- Her müşteriye temiz havlu
+- Tek kullanımlık ustura
+- Kartla ödeme"""
+image = "tools.svg"
+alt = "Çizim: makas ve tarak"
+
+[[page.section]]
+kind = "questions"
+title = "Sık sorulanlar"
+items = [
+  { name = "Randevusuz gelebilir miyim?", about = "Gelebilirsin, boş koltuk varsa hemen alırız. Hafta sonu randevu almanı öneririz." },
+  { name = "Arabayı nereye bırakırım?", about = "Dükkânın arkasındaki otopark müşterilere ilk bir saat ücretsiz." },
+]
+
+[[page.section]]
+title = "Bu bir örnek sitedir"
+body = """
+Buradaki işletme, fiyatlar ve telefon **uydurmadır**. Gerçek sitede yerlerine işletmenin kendi adı, fotoğrafları ve fiyatları gelir."""

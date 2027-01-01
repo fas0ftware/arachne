@@ -1,0 +1,96 @@
+url = "https://demir-oto.example"
+languages = ["tr"]
+colour = "#1f4e79"                    # every other shade follows from this one
+letters = "plain"                     # "plain" or "book"
+
+[business]
+name = "Demir Oto"
+kind = "AutoRepair"
+phone = "0555 000 00 00"
+whatsapp = "+90 555 000 00 00"
+street = "Örnek Sanayi Sitesi 4. Sokak 18"
+city = "İzmir"
+country = "TR"
+
+[hours]                               # days that are not here are closed
+mon = "08:30-18:30"
+tue = "08:30-18:30"
+wed = "08:30-18:30"
+thu = "08:30-18:30"
+fri = "08:30-18:30"
+sat = "08:30-14:00"
+
+[[page]]
+title = "Önce fiyat, sonra tamir"
+about = "İzmir'de oto tamir ve bakım: arızayı gösterir, fiyatı söyler, onayını almadan parça değiştirmeyiz."
+lead = "Arızayı sana gösteririz, tutarını yazarız. Onaylamadan tek parça değişmez."
+image = "lift.svg"
+alt = "Çizim: liftte turuncu bir araba, altında takım dolabı"
+
+[[page.section]]
+kind = "steps"
+title = "Nasıl çalışıyoruz"
+items = [
+  { name = "Anlat", about = "WhatsApp'tan sesi ya da uyarı ışığının fotoğrafını gönder." },
+  { name = "Getir", about = "Arıza tespiti aynı gün. Tamir bizde olursa tespit ücreti almayız." },
+  { name = "Onayla", about = "Parça ve işçilik ayrı ayrı yazılı gelir. Evet demeden başlamayız." },
+  { name = "Teslim al", about = "Değişen eski parçayı sana veririz." },
+]
+
+[[page.section]]
+title = "Hangi arabalara bakıyoruz"
+body = """
+Benzinli, dizel ve LPG'li binek araçlar, hafif ticariler. Elektrikli araçta yalnız fren, lastik ve alt takım yapıyoruz.
+
+- İşçiliğe **1 yıl** garanti
+- Çekici için 7 gün 24 saat ara
+- Muayene öncesi kontrol
+
+Bakım ve tamir ücretleri [fiyatlar sayfasında](page:prices)."""
+image = "wrench.svg"
+alt = "Çizim: anahtar ve dişli"
+
+[[page.section]]
+title = "Bu bir örnek sitedir"
+body = """
+Buradaki işletme, fiyatlar ve telefon **uydurmadır**. Gerçek sitede yerlerine işletmenin kendi adı, fotoğrafları ve fiyatları gelir."""
+
+# ---------------------------------------------------------------- prices
+[[page]]
+id = "prices"
+title = "Fiyatlar"
+about = "Demir Oto'da bakım, fren ve tespit ücretleri."
+lead = "İşçilik fiyatlarıdır, parça ayrıca yazılır. Hepsi örnektir."
+
+[[page.section]]
+kind = "prices"
+title = "Bakım"
+items = [
+  { name = "Yağ ve filtre değişimi", about = "Yaklaşık 45 dakika, beklerken", price = "900 TL" },
+  { name = "Muayene öncesi kontrol", about = "Fren, far, alt takım, egzoz", price = "750 TL" },
+  { name = "Klima gazı", price = "1.500 TL" },
+]
+
+[[page.section]]
+kind = "prices"
+title = "Tamir"
+items = [
+  { name = "Bilgisayarla arıza tespiti", about = "Tamir bizde olursa ücretsiz", price = "600 TL" },
+  { name = "Ön fren balatası", price = "800 TL" },
+  { name = "Triger seti", about = "Araca göre değişir", price = "4.000 TL'den başlar" },
+]
+
+# ---------------------------------------------------------------- questions
+[[page]]
+id = "questions"
+title = "Sorular"
+about = "Demir Oto'ya en çok sorulanlar."
+
+[[page.section]]
+kind = "questions"
+title = "Merak edilenler"
+items = [
+  { name = "Parçayı kendim getirebilir miyim?", about = "Getirebilirsin. O zaman garanti yalnız işçilik için geçerli olur." },
+  { name = "Araba ne kadar kalır?", about = "Bakım aynı gün biter. Parça beklenecekse günü baştan söyleriz." },
+  { name = "Yolda kaldım, ne yapayım?", about = "Dörtlüleri yak, güvenli bir yere geç ve ara. Çekiciyi biz yönlendiririz." },
+]
