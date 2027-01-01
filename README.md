@@ -1,6 +1,6 @@
 # Arachne
 
-![Version](https://img.shields.io/badge/version-0.2.0-blue)
+![Version](https://img.shields.io/badge/version-0.3.0-blue)
 ![Python](https://img.shields.io/badge/python-3.11%2B-blue)
 ![Dependencies](https://img.shields.io/badge/dependencies-none-brightgreen)
 ![License](https://img.shields.io/badge/license-MIT-green)
@@ -11,6 +11,10 @@ and a contact form. The result is plain files without JavaScript that any host c
 ![The first page of a made-up workshop](docs/site.png)
 
 *The workshop in the picture is made up (`demo`).*
+
+![A barber, a café and a garage, each with a picture at the top](docs/shops.png)
+
+*The same program with a picture at the top: `demo --shop barber`, `cafe` and `garage`. All three are made up, and in Turkish.*
 
 ## Start
 
@@ -29,6 +33,7 @@ Then change `shop/site.toml` and build again. Put the folder `public` on GitHub 
 url = "https://shop.example"
 languages = ["en", "tr"]            # the first one is at the root, the other in /tr/
 colour = "#12564a"                  # all other shades follow from it
+letters = "plain"                   # headings: "plain" or "book"
 
 [business]
 name = "Bell Bikes"
@@ -42,6 +47,8 @@ thu = ["09:00-13:00", "14:00-20:30"]
 [[page]]
 title = { en = "Prices", tr = "Fiyatlar" }
 about = { en = "What a repair costs.", tr = "Onarım ne kadar tutar." }     # for search engines
+image = "bench.jpg"                 # may be left out; stands at the top, next to the title
+alt = { en = "The workbench", tr = "Tezgâh" }
 
 [[page.section]]
 kind = "prices"
@@ -73,7 +80,7 @@ it is there.
 
 ## Limits
 
-- One design. It adapts to the colour and the content, but it is not a page builder.
+- One design with two kinds of headings. It adapts to the colour, the picture at the top and the content, but it is not a page builder.
 - Pictures are not made smaller; it says when one is too large. GIF and SVG are published as they are.
 - Headers such as `X-Frame-Options` and compression are up to the server.
 
