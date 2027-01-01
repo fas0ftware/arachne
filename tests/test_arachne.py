@@ -306,3 +306,33 @@ def test_command_line(tmp_path, capsys):
         with urllib.request.urlopen(f"http://127.0.0.1:{s.server_address[1]}/en/prices/", timeout=5) as r:
             assert b"Full service" in r.read()
         s.shutdown()
+
+
+@pytest.mark.parametrize("shop", demo.SHOPS)
+def test_every_shop_can_be_built(tmp_path, shop):
+    site = content.load(demo.make(tmp_path / shop, shop))
+    files = build.weave(site)
+    first = files["index.html"].decode()
+    assert not site.warnings and first.count("<h1>") == 1
+    if shop != "bikes":
+        assert "uydurma" in first and ".example" in site.url and "555 000 00 00" in site.phone           # nobody takes it for a real one
+
+
+def test_a_picture_at_the_top(tmp_path):
+    demo.make(tmp_path / "d")
+    page = {"title": "Hello", "about": "x", "image": "bell.svg", "alt": 'A "bell"'}
+    site = content.parse(SMALL | {"page": [page], "hours": {"mon": "09:00-18:00"}}, tmp_path / "d")
+    files = build.weave(site)
+    html = files["index.html"].decode()
+    top, foot = html.split("<footer")
+    assert 'class="field pic"' in top and 'alt="A &quot;bell&quot;"' in top and "lazy" not in top
+    assert html.count('class="week"') == 1 and 'class="week"' in foot                                      # the hours make room for it
+    assert next(x for x in files if x.startswith("files/bell-")) in html
+    with pytest.raises(content.SiteError, match="alt"):
+        content.parse(SMALL | {"page": [{k: v for k, v in page.items() if k != "alt"}]}, tmp_path / "d")
+
+
+def test_letters():
+    assert "serif;font-weight:600" in look.css("#12564a", "book") and "LETTERS" not in look.css("#12564a")
+    with pytest.raises(content.SiteError, match="letters"):
+        content.parse(SMALL | {"letters": "comic"}, demo_dir)

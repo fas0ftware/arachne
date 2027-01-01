@@ -24,6 +24,7 @@ jobs:
       - name: Demo smoke test
         run: |
           python -m arachne demo /tmp/shop
+          for s in barber cafe garage; do python -m arachne demo /tmp/$s --shop $s; python -m arachne build /tmp/$s/site.toml -o /tmp/$s/public; done
           python -m arachne build /tmp/shop/site.toml -o /tmp/shop/public
           python -m arachne build /tmp/shop/site.toml -o /tmp/shop/public | grep -q "0 written, 0 removed"
 
